@@ -1,7 +1,7 @@
 {
   "name": "nexium-studio",
   "productName": "Nexium Studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A focused code editor with a built-in terminal, project runner and Git, for Windows, macOS and Linux.",
   "author": {
     "name": "Nexium Labs",
