@@ -1,0 +1,67 @@
+appId: lol.nexiumlabs.studio
+productName: Nexium Studio
+copyright: Copyright © Nexium Labs
+
+directories:
+  buildResources: build
+  output: release
+
+files:
+  - dist/**/*
+  - package.json
+  - '!**/*.{map,pdb}'
+  - '!node_modules/@lydell/**/*.{ts,md}'
+
+# Native terminal binaries cannot be executed from inside the archive.
+asarUnpack:
+  - node_modules/@lydell/**
+
+# The terminal library ships prebuilt binaries, so nothing is compiled here.
+npmRebuild: false
+publish: null
+electronLanguages: en-US
+
+# runAsNode stays enabled: the Windows terminal relies on it to clean up processes.
+electronFuses:
+  onlyLoadAppFromAsar: true
+  enableNodeOptionsEnvironmentVariable: false
+
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+    - portable
+    - zip
+  artifactName: Nexium-Studio-${version}-windows-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Nexium-Studio-${version}-windows-${arch}-setup.${ext}
+
+portable:
+  artifactName: Nexium-Studio-${version}-windows-${arch}-portable.${ext}
+
+mac:
+  icon: build/icon.icns
+  category: public.app-category.developer-tools
+  # Ad-hoc signature. Replace with a Developer ID identity to sign and notarize.
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+  target:
+    - dmg
+    - zip
+  artifactName: Nexium-Studio-${version}-macos-${arch}.${ext}
+
+linux:
+  icon: build/icons
+  category: Development
+  executableName: nexium-studio
+  synopsis: Code editor with a built-in terminal
+  target:
+    - AppImage
+    - deb
+    - tar.gz
+  artifactName: Nexium-Studio-${version}-linux-${arch}.${ext}

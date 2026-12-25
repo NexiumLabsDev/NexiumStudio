@@ -1,0 +1,131 @@
+.panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  background: var(--ink-soft);
+}
+
+.panel-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.panel-header [role='tablist'] {
+  display: flex;
+  gap: 2px;
+}
+
+.panel-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.panel-tab:hover {
+  color: var(--paper);
+}
+
+.panel-tab.is-active {
+  background: var(--acid-soft);
+  color: var(--acid-bright);
+}
+
+.terminals {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.terminal-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 8px 0 4px 12px;
+}
+
+.terminal-host:empty {
+  display: none;
+}
+
+.terminal-instance {
+  position: absolute;
+  inset: 0;
+  user-select: text;
+}
+
+.terminals > .placeholder {
+  flex: 1;
+}
+
+.terminal-list {
+  flex: none;
+  width: 190px;
+  margin: 0;
+  overflow-y: auto;
+  padding: 4px 4px 4px 0;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.terminal-list li {
+  display: flex;
+  align-items: center;
+}
+
+.terminal-list .tree-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.terminal-list .icon-button {
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+}
+
+.terminal-list li:hover .icon-button,
+.terminal-list .icon-button:focus-visible {
+  opacity: 1;
+}
+
+.is-ok {
+  color: var(--acid);
+}
+
+.is-failed {
+  color: var(--danger);
+}
+
+.is-warning {
+  color: var(--warning);
+}
+
+.problems {
+  flex: 1;
+  overflow: auto;
+  padding: 6px 0;
+}
+
+.problem {
+  flex-shrink: 0;
+}
+
+.problem svg {
+  flex: none;
+}
+
+/* xterm paints its own background; match the panel. */
+.xterm .xterm-viewport {
+  background: transparent !important;
+}

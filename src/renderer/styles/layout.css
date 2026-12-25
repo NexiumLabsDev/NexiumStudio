@@ -1,0 +1,268 @@
+.app {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--titlebar-height) minmax(0, 1fr) var(--statusbar-height);
+  height: 100%;
+}
+
+/* Title bar */
+.titlebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  /* Leaves room for the window buttons the system draws over the title bar. */
+  padding: 0 calc(100vw - env(titlebar-area-width, 100vw) + 8px) 0 10px;
+  -webkit-app-region: drag;
+}
+
+.titlebar.is-mac {
+  padding: 0 10px 0 82px;
+}
+
+.titlebar button {
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-left,
+.titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.titlebar-right {
+  justify-content: flex-end;
+}
+
+.titlebar-mark {
+  width: 21px;
+  height: 21px;
+  margin-right: 4px;
+}
+
+.menubar {
+  display: flex;
+}
+
+.menubar-menu {
+  position: relative;
+}
+
+.menubar-button {
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.menubar-button:hover,
+.menubar-button.is-open {
+  background: var(--acid-soft);
+  color: var(--paper);
+}
+
+.menubar-backdrop {
+  position: fixed;
+  z-index: 40;
+  inset: var(--titlebar-height) 0 0;
+  -webkit-app-region: no-drag;
+}
+
+.menubar-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  -webkit-app-region: no-drag;
+}
+
+.command-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: clamp(160px, 30vw, 440px);
+  height: 26px;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025) !important;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.2s;
+}
+
+.command-center:hover {
+  border-color: rgba(121, 255, 159, 0.45) !important;
+  color: var(--paper);
+}
+
+.command-center span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  margin-right: 6px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--primary-gradient) !important;
+  color: #03140a;
+  font-size: 12px;
+  font-weight: 800;
+  transition: box-shadow 0.3s var(--ease);
+}
+
+.run-button:hover {
+  box-shadow: 0 6px 20px -6px rgba(121, 255, 159, 0.75);
+}
+
+/* Workbench */
+.workbench {
+  display: flex;
+  min-height: 0;
+  padding: 0 var(--gap);
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.activity-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 42px;
+  margin-right: var(--gap);
+  padding: 2px 0;
+}
+
+.activity-bar .icon-button {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius);
+}
+
+.activity-bar .icon-button.is-active {
+  background: var(--acid-soft);
+  box-shadow: inset 0 0 0 1px rgba(121, 255, 159, 0.22);
+}
+
+.activity-count {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--acid);
+  color: #03140a;
+  font: 800 9px/15px var(--sans);
+}
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.main-column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.resizer {
+  position: relative;
+  z-index: 5;
+  flex: none;
+}
+
+.resizer::after {
+  position: absolute;
+  content: '';
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.2s 0.15s;
+}
+
+.resizer:hover::after,
+.resizer:active::after {
+  background: var(--acid);
+  box-shadow: 0 0 10px rgba(121, 255, 159, 0.6);
+}
+
+.resizer-horizontal {
+  width: var(--gap);
+  cursor: col-resize;
+}
+
+.resizer-horizontal::after {
+  inset: 12px 2px;
+}
+
+.resizer-vertical {
+  height: var(--gap);
+  cursor: row-resize;
+}
+
+.resizer-vertical::after {
+  inset: 2px 12px;
+}
+
+body.resizing-horizontal * {
+  cursor: col-resize !important;
+}
+
+body.resizing-vertical * {
+  cursor: row-resize !important;
+}
+
+/* Status bar */
+.status-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-bar button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.status-bar button:hover {
+  background: var(--acid-soft);
+  color: var(--paper);
+}
+
+.status-bar .status-branch {
+  color: var(--acid-bright);
+}

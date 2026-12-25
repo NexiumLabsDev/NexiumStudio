@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            folder: windows
+          - os: macos-latest
+            script: dist:mac
+            folder: macos
+            args: --arm64 --x64
+          - os: ubuntu-latest
+            script: dist:linux
+            folder: linux
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+
+      # The runner is arm64, so npm skips the Intel terminal binary.
+      - name: Add the Intel terminal binary
+        if: runner.os == 'macOS'
+        run: npm install --no-save --force @lydell/node-pty-darwin-x64@1.2.0-beta.19 @lydell/node-pty-darwin-arm64@1.2.0-beta.19
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+      - name: End to end tests
+        if: runner.os == 'Windows'
+        run: npm run test:e2e
+
+      - run: npm run ${{ matrix.script }} -- ${{ matrix.args }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.folder }}
+          if-no-files-found: error
+          path: |
+            release/${{ matrix.folder }}/*.exe
+            release/${{ matrix.folder }}/*.zip
+            release/${{ matrix.folder }}/*.dmg
+            release/${{ matrix.folder }}/*.AppImage
+            release/${{ matrix.folder }}/*.deb
+            release/${{ matrix.folder }}/*.tar.gz

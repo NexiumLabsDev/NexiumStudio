@@ -1,0 +1,372 @@
+.view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.view-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+}
+
+.view-header h2 {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.view-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 12px;
+  outline: none;
+}
+
+.view-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--muted);
+}
+
+.view-empty p {
+  margin: 0;
+}
+
+.muted-note,
+.error-note {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.error-note {
+  color: var(--danger);
+}
+
+/* Rows are shared by the tree, search results, changes and task lists. */
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: calc(100% - 8px);
+  height: 24px;
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: #c3d4c9;
+  text-align: left;
+  white-space: nowrap;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 24px;
+}
+
+.tree-row:hover {
+  background: rgba(213, 255, 230, 0.05);
+  color: var(--paper);
+}
+
+.tree-row.is-selected {
+  background: rgba(121, 255, 159, 0.11);
+  color: var(--paper);
+}
+
+.tree-row.is-drop,
+.tree.is-drop {
+  box-shadow: inset 0 0 0 1px var(--acid);
+}
+
+.tree:focus-visible {
+  outline: none;
+}
+
+.tree:focus-visible .tree-row.is-selected {
+  box-shadow: inset 0 0 0 1px rgba(121, 255, 159, 0.55);
+}
+
+.tree-chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 13px;
+  color: var(--faint);
+}
+
+.tree-chevron svg {
+  transition: transform 0.18s var(--ease);
+}
+
+.tree-chevron.is-open svg {
+  transform: rotate(90deg);
+}
+
+.tree-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-input {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--acid);
+  border-radius: 4px;
+  outline: none;
+  background: var(--ink);
+  user-select: text;
+}
+
+.file-icon {
+  flex: none;
+  width: 16px;
+  color: var(--muted);
+}
+
+.folder-icon {
+  color: #6fb88a;
+}
+
+.file-badge {
+  display: inline-block;
+  font: 700 9px/16px var(--mono);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.git-modified .tree-name,
+.git-modified .tab-title,
+.git-modified .git-letter,
+.git-renamed .git-letter {
+  color: var(--warning);
+}
+
+.git-untracked .tree-name,
+.git-untracked .tab-title,
+.git-untracked .git-letter,
+.git-added .tree-name,
+.git-added .git-letter {
+  color: var(--acid);
+}
+
+.git-deleted .git-letter,
+.git-conflict .git-letter,
+.git-conflict .tree-name {
+  color: var(--danger);
+}
+
+.git-deleted .tree-name {
+  text-decoration: line-through;
+}
+
+.git-contains::after {
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--warning);
+  content: '';
+  opacity: 0.7;
+}
+
+.git-letter {
+  flex: none;
+  width: 12px;
+  margin-left: auto;
+  font: 700 10px var(--mono);
+  text-align: center;
+}
+
+/* Lists with a title and hover actions */
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 4px 12px 0 14px;
+}
+
+.list-header h3 {
+  margin-right: auto;
+  color: var(--muted);
+  font: 700 12px var(--sans);
+  letter-spacing: 0;
+}
+
+.list-header .icon-button,
+.row-actions .icon-button {
+  width: 20px;
+  height: 20px;
+}
+
+.row-actions {
+  display: none;
+  gap: 1px;
+  margin-left: auto;
+}
+
+.list-header:hover .row-actions,
+.tree-row:hover .row-actions,
+.tree-row:focus-within .row-actions,
+.row-actions.is-visible {
+  display: flex;
+}
+
+.change-row {
+  cursor: pointer;
+}
+
+.change-row:hover .git-letter {
+  margin-left: 0;
+}
+
+/* Search */
+.search-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0 8px 6px 4px;
+}
+
+.search-form > .icon-button {
+  width: 18px;
+  height: 30px;
+}
+
+.search-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.field-group .field {
+  flex: 1;
+  margin-right: 2px;
+}
+
+.field-group .icon-button {
+  width: 24px;
+}
+
+.field-group .icon-button.is-active {
+  background: var(--acid-soft);
+}
+
+.result-file .count {
+  margin-left: auto;
+}
+
+.result-folder {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.result-match {
+  padding-left: 30px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.result-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.result-preview mark,
+.palette-label mark {
+  background: rgba(121, 255, 159, 0.22);
+  color: var(--acid-bright);
+  border-radius: 2px;
+}
+
+.result-line {
+  margin-left: auto;
+  color: var(--faint);
+}
+
+/* Source control and run */
+.commit-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 8px;
+}
+
+.branch-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--acid-bright);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.branch-button:hover {
+  border-color: var(--acid);
+}
+
+.run-row {
+  cursor: pointer;
+}
+
+.run-row .tree-name {
+  flex: none;
+  max-width: 65%;
+}
+
+.run-icon {
+  flex: none;
+  color: var(--acid);
+}
+
+.pulse {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: var(--acid);
+  box-shadow: 0 0 10px var(--acid);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

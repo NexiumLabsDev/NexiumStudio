@@ -1,0 +1,38 @@
+/* The Nexium Labs palette and type, adapted for a dense tool. */
+:root {
+  --ink: #040806;
+  --ink-soft: #070d0a;
+  --panel: #0a130f;
+  --panel-raised: #0f1b15;
+  --line: rgba(213, 255, 230, 0.09);
+  --line-strong: rgba(190, 255, 214, 0.2);
+  --paper: #eaf4ed;
+  --muted: #9aaba0;
+  --faint: #5f7567;
+  --acid: #79ff9f;
+  --acid-bright: #b4ffc9;
+  --acid-soft: rgba(121, 255, 159, 0.09);
+  --aqua: #62e6d0;
+  --forest: #143c28;
+  --danger: #ff8c8c;
+  --warning: #e3dc95;
+
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Consolas, monospace;
+
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Menus and dialogs float over code, so this must stay fully opaque. */
+  --popup: linear-gradient(165deg, #121f19, #080e0b);
+  --shadow-lift: 0 30px 70px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  --primary-gradient: linear-gradient(180deg, #b4ffc9 0%, #79ff9f 52%, #55ec84 100%);
+  --signal-gradient: linear-gradient(100deg, var(--acid), var(--aqua) 55%, var(--acid-bright));
+
+  --titlebar-height: 38px;
+  --statusbar-height: 26px;
+  --gap: 6px;
+}
