@@ -25,6 +25,7 @@ import {
   stopTask,
   useTerminals,
 } from '../state/terminals';
+import { checkForUpdates } from '../state/update';
 
 function toggleTerminal(): void {
   const { panelVisible, panelTab } = useLayout.getState();
@@ -172,6 +173,7 @@ export const handlers: Record<CommandId, () => unknown> = {
   'help.shortcuts': () => files.openPage('shortcuts'),
   'help.welcome': () => files.openPage('welcome'),
   'help.website': () => invoke('app:openExternal', 'https://nexiumlabs.lol'),
+  'help.checkUpdates': checkForUpdates,
 };
 
 export function runCommand(id: CommandId): void {

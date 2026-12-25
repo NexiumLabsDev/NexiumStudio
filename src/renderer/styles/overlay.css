@@ -227,6 +227,31 @@
   color: var(--muted);
 }
 
+.update-notice {
+  padding: 13px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--popup);
+  box-shadow: var(--shadow-lift);
+  animation: rise 0.25s var(--ease);
+}
+
+.update-notice p {
+  margin: 3px 0 11px;
+  color: var(--muted);
+}
+
+.update-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.update-notice progress {
+  width: 100%;
+  accent-color: var(--acid);
+}
+
 @keyframes rise {
   from {
     opacity: 0;

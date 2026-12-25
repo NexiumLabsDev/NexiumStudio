@@ -12,12 +12,14 @@ import { scheduleGitRefresh, useGit } from './state/git';
 import { reportError } from './state/overlay';
 import { useSettings } from './state/settings';
 import { listenToTerminals } from './state/terminals';
+import { listenToUpdates } from './state/update';
 import { loadDirectory, refreshTree, useWorkspace } from './state/workspace';
 
 export function start(): () => void {
   const disposers = [
     installKeybindings(),
     listenToTerminals(),
+    listenToUpdates(),
     listenToMain(),
     keepWatchesCurrent(),
     keepSessionSaved(),

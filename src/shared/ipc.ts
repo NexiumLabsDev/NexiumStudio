@@ -19,6 +19,7 @@ import type {
   ShellProfile,
   TerminalInfo,
   TerminalOptions,
+  UpdateState,
   WriteResult,
 } from './types';
 
@@ -95,6 +96,9 @@ export interface Requests {
 
   'settings:update': (changes: Partial<Settings>) => Settings;
   'recent:clear': () => void;
+  'update:state': () => UpdateState | null;
+  'update:check': () => UpdateState | null;
+  'update:install': () => void;
   'presence:update': (context: PresenceContext) => void;
 }
 
@@ -107,6 +111,7 @@ export interface Events {
   'window:close-request': null;
   'app:open': OpenTarget;
   'settings:changed': Settings;
+  'update:changed': UpdateState | null;
 }
 
 export type RequestChannel = keyof Requests;
@@ -131,4 +136,5 @@ export const eventChannels: readonly EventChannel[] = [
   'window:close-request',
   'app:open',
   'settings:changed',
+  'update:changed',
 ];

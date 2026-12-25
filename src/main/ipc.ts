@@ -13,6 +13,7 @@ import { runSearch } from './search/runSearch';
 import type { Store } from './store';
 import { detectShells } from './terminal/shells';
 import type { TerminalManager } from './terminal/terminals';
+import type { Updater } from './update/updater';
 import { confirmClose, createWindow, takeLaunchTarget } from './window';
 
 export function send<K extends keyof Events>(
@@ -28,7 +29,12 @@ type Handler<K extends RequestChannel> = (
   ...args: Parameters<Requests[K]>
 ) => ReturnType<Requests[K]> | Promise<ReturnType<Requests[K]>>;
 
-export function registerIpc(store: Store, terminals: TerminalManager, presence: Presence): void {
+export function registerIpc(
+  store: Store,
+  terminals: TerminalManager,
+  presence: Presence,
+  updater: Updater,
+): void {
   const watchers = new Map<number, DirectoryWatcher>();
 
   function handle<K extends RequestChannel>(channel: K, handler: Handler<K>): void {
@@ -83,7 +89,10 @@ export function registerIpc(store: Store, terminals: TerminalManager, presence: 
   handle('window:new', () => void createWindow(store, null));
   handle('window:close', (contents) => windowOf(contents).close());
   handle('window:quit', () => app.quit());
-  handle('window:confirmClose', (contents, proceed) => confirmClose(windowOf(contents), proceed));
+  handle('window:confirmClose', (contents, proceed) => {
+    if (!proceed) updater.cancel();
+    confirmClose(windowOf(contents), proceed);
+  });
   handle('window:fullscreen', (contents) => {
     const window = windowOf(contents);
     window.setFullScreen(!window.isFullScreen());
@@ -180,6 +189,9 @@ export function registerIpc(store: Store, terminals: TerminalManager, presence: 
     return settings;
   });
   handle('presence:update', (contents, context) => presence.report(contents.id, context));
+  handle('update:state', () => updater.state());
+  handle('update:check', () => updater.check());
+  handle('update:install', () => updater.install());
   handle('recent:clear', () => {
     store.clearRecent();
     app.clearRecentDocuments();

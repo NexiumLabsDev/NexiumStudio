@@ -1,4 +1,4 @@
-import { CircleX, GitBranch, TriangleAlert } from 'lucide-react';
+import { CircleArrowUp, CircleX, GitBranch, TriangleAlert } from 'lucide-react';
 import type { Encoding } from '../../../shared/types';
 import { switchBranch } from '../../actions/git';
 import { runCommand } from '../../commands/handlers';
@@ -11,6 +11,7 @@ import { showPanel } from '../../state/layout';
 import { pick } from '../../state/overlay';
 import { updateSettings, useSettings } from '../../state/settings';
 import { useCursor, useProblemCounts } from '../../state/status';
+import { showUpdateNotice, useUpdate } from '../../state/update';
 
 const encodingNames: Record<Encoding, string> = {
   utf8: 'UTF-8',
@@ -30,6 +31,7 @@ export function StatusBar() {
     return tab?.kind === 'file' ? tab.path! : null;
   });
   const doc = useDocuments((state) => (path ? state.byPath[path] : undefined));
+  const update = useUpdate((state) => state.update);
 
   return (
     <footer className="status-bar">
@@ -47,6 +49,12 @@ export function StatusBar() {
         <TriangleAlert size={12} /> {warnings}
       </button>
       <div className="spacer" />
+      {update && (
+        <button type="button" className="status-update" onClick={showUpdateNotice}>
+          <CircleArrowUp size={12} />
+          Update available
+        </button>
+      )}
       {doc?.status === 'ready' && <DocumentStatus path={doc.path} />}
     </footer>
   );

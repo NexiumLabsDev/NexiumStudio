@@ -143,6 +143,7 @@ export const commandInfo = define({
   'help.shortcuts': { title: 'Keyboard Shortcuts', category: 'Help' },
   'help.welcome': { title: 'Welcome', category: 'Help' },
   'help.website': { title: 'Nexium Labs Website', category: 'Help' },
+  'help.checkUpdates': { title: 'Check for Updates', category: 'Help' },
 });
 
 export type CommandId = keyof typeof commandInfo;
@@ -256,6 +257,13 @@ export const menus: Menu[] = [
   },
   {
     label: 'Help',
-    items: ['help.welcome', 'help.shortcuts', 'view.devTools', '-', 'help.website'],
+    items: [
+      'help.welcome',
+      'help.shortcuts',
+      'view.devTools',
+      '-',
+      'help.checkUpdates',
+      'help.website',
+    ],
   },
 ];

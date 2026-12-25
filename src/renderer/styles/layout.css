@@ -263,6 +263,7 @@ body.resizing-vertical * {
   color: var(--paper);
 }
 
-.status-bar .status-branch {
+.status-bar .status-branch,
+.status-bar .status-update {
   color: var(--acid-bright);
 }

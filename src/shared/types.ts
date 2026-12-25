@@ -143,6 +143,7 @@ export interface Settings {
   confirmDelete: boolean;
   discordPresence: boolean;
   discordShowNames: boolean;
+  checkForUpdates: boolean;
 }
 
 export const defaultSettings: Settings = {
@@ -167,7 +168,19 @@ export const defaultSettings: Settings = {
   confirmDelete: true,
   discordPresence: true,
   discordShowNames: true,
+  checkForUpdates: true,
 };
+
+/** A release newer than the running app. */
+export interface UpdateState {
+  version: string;
+  /** The release page on GitHub. */
+  page: string;
+  /** False where the app cannot replace itself and has to be downloaded by hand. */
+  canInstall: boolean;
+  /** Percent downloaded, or null when no download is running. */
+  progress: number | null;
+}
 
 /** What a window is showing, for the Discord status. */
 export interface PresenceContext {

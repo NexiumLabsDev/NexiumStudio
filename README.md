@@ -57,6 +57,17 @@ sudo chown root:root chrome-sandbox && sudo chmod 4755 chrome-sandbox
 Source control uses the [Git](https://git-scm.com/downloads) installed on your computer,
 and running code needs the matching toolchain (Node.js, Python, Rust and so on).
 
+## Updates
+
+Nexium Studio asks GitHub for the latest release when it starts and a few times a day, and
+says when there is a newer one. The installed Windows version can download and install it
+from that notice. Other downloads link to the release page. **Help › Check for Updates**
+looks right away, and the automatic check can be turned off in **Settings › Updates**.
+
+To publish an update, raise `version` in `package.json`, build, and create a GitHub release
+tagged `v` plus that version. Attach the files with the names the build gave them: the
+updater looks for `-windows-x64-setup.exe` and verifies it against GitHub's checksum.
+
 ## Custom run commands
 
 Add `.nexium/tasks.json` to a project and its entries appear first in the Run view. The
@@ -113,7 +124,7 @@ and tests.
 - There is no extension system or language server support, so deep code intelligence is
   limited to what Monaco provides. Type errors are not reported for TypeScript.
 - There is no debugger. Programs run in the terminal.
-- There is no automatic update.
+- Only the installed Windows version can update itself.
 
 ## License
 

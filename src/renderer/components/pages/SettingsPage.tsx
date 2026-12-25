@@ -151,6 +151,13 @@ export function SettingsPage() {
           </select>
         </Row>
 
+        <h2>Updates</h2>
+        <Toggle
+          name="checkForUpdates"
+          label="Check for updates automatically"
+          hint="Asks GitHub whether a newer version has been released."
+        />
+
         <h2>Discord</h2>
         <Toggle
           name="discordPresence"
