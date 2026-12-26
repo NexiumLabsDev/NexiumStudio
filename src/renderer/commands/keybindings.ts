@@ -1,14 +1,19 @@
-import { commandInfo, keysFor, type CommandId, type CommandInfo } from '../../shared/commands';
+import { commandInfo, type CommandInfo } from '../../shared/commands';
+import { bindingMap } from '../../shared/shortcuts';
 import { platform } from '../lib/bridge';
-import { canonical, chordFromEvent } from '../lib/keys';
+import { chordFromEvent } from '../lib/keys';
 import { useOverlay } from '../state/overlay';
+import { useSettings } from '../state/settings';
 import { runCommand } from './handlers';
 
-const bindings = new Map<string, CommandId>();
-for (const id of Object.keys(commandInfo) as CommandId[]) {
-  const info: CommandInfo = commandInfo[id];
-  const keys = keysFor(id, platform);
-  if (keys && !info.native) bindings.set(canonical(keys), id);
+let capture: ((event: KeyboardEvent) => void) | null = null;
+
+/** Sends every key press to `listener` instead, while a new shortcut is being recorded. */
+export function captureKeys(listener: (event: KeyboardEvent) => void): () => void {
+  capture = listener;
+  return () => {
+    if (capture === listener) capture = null;
+  };
 }
 
 /**
@@ -16,8 +21,22 @@ for (const id of Object.keys(commandInfo) as CommandId[]) {
  * bound here is left to whichever widget has focus.
  */
 export function installKeybindings(): () => void {
+  let custom = useSettings.getState().keybindings;
+  let bindings = bindingMap(platform, custom);
+
   const onKeyDown = (event: KeyboardEvent) => {
+    if (capture) {
+      event.preventDefault();
+      event.stopPropagation();
+      capture(event);
+      return;
+    }
     if (useOverlay.getState().dialog) return;
+    const latest = useSettings.getState().keybindings;
+    if (latest !== custom) {
+      custom = latest;
+      bindings = bindingMap(platform, custom);
+    }
     const id = bindings.get(chordFromEvent(event));
     if (!id) return;
 

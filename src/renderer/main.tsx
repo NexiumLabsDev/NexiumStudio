@@ -5,6 +5,7 @@ import '@xterm/xterm/css/xterm.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { isMac } from './lib/bridge';
+import { restoreTheme } from './state/theme';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
@@ -15,4 +16,5 @@ import './styles/overlay.css';
 import './styles/pages.css';
 
 document.documentElement.classList.toggle('mac', isMac);
+restoreTheme();
 createRoot(document.getElementById('root')!).render(<App />);

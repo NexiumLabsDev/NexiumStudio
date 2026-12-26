@@ -232,16 +232,17 @@ await step('runs the project with F5', async () => {
   await page.locator('.palette-row', { hasText: 'start' }).first().click();
   await until(async () => (await terminalText()).includes('project is running'), 'script output');
   await until(async () => (await terminalText()).includes('exited with code 0'), 'exit code');
+  // Stays visible after the program's output has repainted the terminal.
+  assert.match(await page.locator('.terminal-command').innerText(), /npm run start/);
   await shot('run');
 });
 
 await step('runs the current file', async () => {
   await quickOpen('index.js');
   await page.keyboard.press(`${mod}+F5`);
-  await until(async () => {
-    const text = await terminalText();
-    return text.includes('index.js') && text.includes('project is running');
-  }, 'file output');
+  const shown = page.locator('.terminal-command');
+  await until(async () => (await shown.innerText()).includes('index.js'), 'the command line');
+  await until(async () => (await terminalText()).includes('project is running'), 'file output');
 });
 
 await step('lists run targets in the Run view', async () => {
@@ -310,6 +311,85 @@ await step('hides names or turns off the Discord status', async () => {
   await until(() => discord.connections === 1, 'reconnect');
 });
 
+await step('changes a shortcut and uses it', async () => {
+  await command('Keyboard Shortcuts');
+  const change = page.getByRole('button', { name: 'Change shortcut for Toggle Minimap' });
+  await change.click();
+  await page.keyboard.press('F8');
+  await until(async () => (await change.innerText()).includes('F8'), 'new shortcut');
+  await shot('shortcuts');
+  const minimap = async () =>
+    JSON.parse(await readFile(join(profile, 'settings.json'), 'utf8')).minimap;
+  await page.keyboard.press('F8');
+  await until(async () => (await minimap()) === false, 'the shortcut to run');
+
+  // Taking a chord that is in use asks first.
+  await change.click();
+  await page.keyboard.press(`${mod}+P`);
+  await page.getByRole('button', { name: 'Reassign' }).click();
+  await until(async () => (await change.innerText()).includes('P'), 'reassigned');
+  await page.getByRole('button', { name: 'Reset all' }).click();
+  await until(async () => (await change.innerText()).includes('Add'), 'reset');
+});
+
+await step('switches between themes', async () => {
+  await page.keyboard.press(`${mod}+Comma`);
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  for (const [name, color] of [
+    ['Midnight', 'rgb(5, 7, 15)'],
+    ['Ember', 'rgb(13, 7, 5)'],
+    ['Graphite', 'rgb(15, 16, 18)'],
+    ['Daylight', 'rgb(232, 238, 234)'],
+  ]) {
+    await page.locator('.theme-card', { hasText: name }).click();
+    await until(async () => (await background()) === color, `the ${name} theme`);
+  }
+  await shot('light-settings');
+  // Reopening a loaded file must not type the Enter that chose it.
+  await quickOpen('math.ts');
+  await until(async () => (await editorText()).includes('export function add'), 'file');
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.tab.is-dirty').count(), 0, 'Enter typed into the file');
+  const titleBar = await page.locator('.titlebar').boundingBox();
+  assert.equal(titleBar.height, 38, 'title bar height');
+  await shot('light-editor');
+});
+
+await step('creates a project from a template, and saves one', async () => {
+  await command('New Project');
+  await page.locator('.template-card', { hasText: 'Node app' }).click();
+  await page.getByLabel('Project name').fill('made here');
+  await page.getByLabel('Location').fill(fixture.root);
+  await shot('new-project');
+  await page.getByRole('button', { name: 'Create Node app' }).click();
+  await until(async () => (await page.title()).startsWith('made here'), 'the new project');
+  const index = await readFile(join(fixture.root, 'made here', 'index.js'), 'utf8');
+  assert.match(index, /Hello from made here/);
+  assert.ok((await stat(join(fixture.root, 'made here', '.git'))).isDirectory());
+
+  await command('Save Folder as Template');
+  await page.getByRole('dialog').locator('input').fill('My starter');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('dialog').locator('input').fill('For tests');
+  await page.getByRole('button', { name: 'Save template' }).click();
+  await command('New Project');
+  await page.locator('.template-card', { hasText: 'My starter' }).click();
+  await shot('my-templates');
+
+  // Back to where the remaining steps expect to be.
+  await page.getByLabel('Location').fill(fixture.root);
+  await page.getByLabel('Project name').fill('from mine');
+  await page.getByRole('button', { name: 'Create My starter' }).click();
+  await until(async () => (await page.title()).startsWith('from mine'), 'project from mine');
+  await app.evaluate(({ BrowserWindow }, path) => {
+    const [window] = BrowserWindow.getAllWindows();
+    window.webContents.send('app:open', { path, kind: 'directory' });
+  }, fixture.project);
+  await until(async () => (await page.title()).startsWith('sample project'), 'the first project');
+  await quickOpen('index.js');
+  await quickOpen('README.md');
+});
+
 await step('asks before closing with unsaved changes', async () => {
   await quickOpen('site.css');
   await page.locator('.view-lines').last().click();
@@ -335,6 +415,8 @@ await step('restores the previous session', async () => {
   await treeItem('package.json').waitFor();
   await tab('README.md').waitFor();
   await tab('index.js').waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.mode), 'light');
+  await shot('light-restored');
 });
 
 await step('logs no errors', async () => {

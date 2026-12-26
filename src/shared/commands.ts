@@ -20,6 +20,8 @@ const define = <T extends Record<string, CommandInfo>>(commands: T) => commands;
 
 export const commandInfo = define({
   'file.new': { title: 'New File', category: 'File', keys: 'mod+n' },
+  'file.newProject': { title: 'New Project…', category: 'File' },
+  'file.saveTemplate': { title: 'Save Folder as Template…', category: 'File' },
   'file.open': { title: 'Open File…', category: 'File', keys: 'mod+o' },
   'file.openFolder': { title: 'Open Folder…', category: 'File', keys: 'mod+alt+o' },
   'file.clone': { title: 'Clone Repository…', category: 'File' },
@@ -100,6 +102,7 @@ export const commandInfo = define({
     macKeys: 'ctrl+mod+f',
     inTerminal: true,
   },
+  'view.theme': { title: 'Color Theme…', category: 'View' },
   'view.devTools': { title: 'Developer Tools', category: 'View', keys: 'mod+alt+i' },
 
   'go.file': { title: 'Go to File…', category: 'Go', keys: 'mod+p', inTerminal: true },
@@ -148,8 +151,12 @@ export const commandInfo = define({
 
 export type CommandId = keyof typeof commandInfo;
 
-export function keysFor(id: CommandId, platform: string): string | undefined {
+/** The user's own shortcuts by command. An empty string means "no shortcut". */
+export type Keybindings = Record<string, string>;
+
+export function keysFor(id: CommandId, platform: string, custom?: Keybindings): string | undefined {
   const info: CommandInfo = commandInfo[id];
+  if (!info.native && custom && Object.hasOwn(custom, id)) return custom[id] || undefined;
   return platform === 'darwin' ? (info.macKeys ?? info.keys) : info.keys;
 }
 
@@ -165,6 +172,7 @@ export const menus: Menu[] = [
     label: 'File',
     items: [
       'file.new',
+      'file.newProject',
       'window.new',
       '-',
       'file.open',
@@ -175,6 +183,7 @@ export const menus: Menu[] = [
       'file.saveAs',
       'file.saveAll',
       'file.revert',
+      'file.saveTemplate',
       '-',
       'help.settings',
       '-',
@@ -221,6 +230,7 @@ export const menus: Menu[] = [
       '-',
       'view.wordWrap',
       'view.minimap',
+      'view.theme',
       '-',
       'view.zoomIn',
       'view.zoomOut',

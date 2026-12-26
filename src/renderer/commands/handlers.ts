@@ -1,5 +1,6 @@
 /** What each command in `shared/commands` does. */
 import type { CommandId } from '../../shared/commands';
+import { themes } from '../../shared/themes';
 import * as files from '../actions/files';
 import { pull, push, switchBranch } from '../actions/git';
 import { runCurrentFile, runProject } from '../actions/run';
@@ -18,6 +19,7 @@ import { refreshGit } from '../state/git';
 import { showPanel, showView, useLayout } from '../state/layout';
 import { notify, openPalette, pick, reportError } from '../state/overlay';
 import { updateSettings, useSettings } from '../state/settings';
+import { useWorkspace } from '../state/workspace';
 import {
   closeTerminal,
   getTerminalView,
@@ -25,6 +27,7 @@ import {
   stopTask,
   useTerminals,
 } from '../state/terminals';
+import { saveAsTemplate } from '../state/templates';
 import { checkForUpdates } from '../state/update';
 
 function toggleTerminal(): void {
@@ -78,6 +81,26 @@ async function selectShell(): Promise<void> {
   await openTerminal({ shellId: choice });
 }
 
+async function selectTheme(): Promise<void> {
+  const current = useSettings.getState().theme;
+  const choice = await pick(
+    'Choose a color theme',
+    themes.map((theme) => ({
+      id: theme.id,
+      label: theme.name,
+      detail: theme.mode,
+      hint: theme.id === current ? 'current' : undefined,
+    })),
+  );
+  if (choice) updateSettings({ theme: choice });
+}
+
+async function saveFolderAsTemplate(): Promise<void> {
+  const { root } = useWorkspace.getState();
+  if (root) await saveAsTemplate(root);
+  else notify('Open the folder you want to save as a template first.');
+}
+
 /** Cut, copy and paste from a menu act on whatever had focus. */
 function clipboard(command: 'cut' | 'copy' | 'paste'): void {
   const editor = activeEditor();
@@ -92,6 +115,8 @@ function clipboard(command: 'cut' | 'copy' | 'paste'): void {
 
 export const handlers: Record<CommandId, () => unknown> = {
   'file.new': files.newFile,
+  'file.newProject': () => files.openPage('templates'),
+  'file.saveTemplate': saveFolderAsTemplate,
   'file.open': files.chooseFile,
   'file.openFolder': files.chooseFolder,
   'file.clone': files.cloneRepository,
@@ -139,6 +164,7 @@ export const handlers: Record<CommandId, () => unknown> = {
   'view.zoomOut': () => window.nexium.zoom(-0.5),
   'view.zoomReset': () => window.nexium.zoom(0),
   'view.fullScreen': () => invoke('window:fullscreen'),
+  'view.theme': selectTheme,
   'view.devTools': () => invoke('window:devtools'),
 
   'go.file': () => openPalette('files'),

@@ -144,6 +144,10 @@ export interface Settings {
   discordPresence: boolean;
   discordShowNames: boolean;
   checkForUpdates: boolean;
+  /** Id of a theme in `shared/themes`. */
+  theme: string;
+  /** Changed shortcuts by command id. */
+  keybindings: Record<string, string>;
 }
 
 export const defaultSettings: Settings = {
@@ -169,6 +173,8 @@ export const defaultSettings: Settings = {
   discordPresence: true,
   discordShowNames: true,
   checkForUpdates: true,
+  theme: 'nexium',
+  keybindings: {},
 };
 
 /** A release newer than the running app. */
@@ -180,6 +186,29 @@ export interface UpdateState {
   canInstall: boolean;
   /** Percent downloaded, or null when no download is running. */
   progress: number | null;
+}
+
+export interface TemplateInfo {
+  id: string;
+  name: string;
+  description: string;
+  /** A program the project needs that is not installed. */
+  missing: string | null;
+  /** The folder of a user's own template; null for built in ones. */
+  path: string | null;
+}
+
+export interface NewProject {
+  templateId: string;
+  name: string;
+  /** The folder the project folder is created in. */
+  location: string;
+}
+
+export interface ProjectCreated {
+  path: string;
+  /** Command that installs its dependencies, if it has any. */
+  install: string | null;
 }
 
 /** What a window is showing, for the Discord status. */

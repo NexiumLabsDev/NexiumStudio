@@ -30,7 +30,7 @@
 
 .menu-item:not(:disabled):hover,
 .menu-item:focus-visible {
-  background: rgba(121, 255, 159, 0.12);
+  background: color-mix(in srgb, var(--acid) 12%, transparent);
 }
 
 .menu-item.is-danger {
@@ -65,7 +65,7 @@
   justify-content: center;
   align-items: flex-start;
   padding-top: 18vh;
-  background: rgba(2, 5, 4, 0.55);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
 }
 
@@ -122,10 +122,10 @@
   width: 100%;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid rgba(121, 255, 159, 0.35);
+  border: 1px solid color-mix(in srgb, var(--acid) 35%, transparent);
   border-radius: var(--radius);
   outline: none;
-  background: rgba(2, 5, 4, 0.7);
+  background: color-mix(in srgb, var(--well) 70%, transparent);
   user-select: text;
 }
 
@@ -147,7 +147,7 @@
 }
 
 .palette-row.is-selected {
-  background: rgba(121, 255, 159, 0.12);
+  background: color-mix(in srgb, var(--acid) 12%, transparent);
 }
 
 .palette-label {

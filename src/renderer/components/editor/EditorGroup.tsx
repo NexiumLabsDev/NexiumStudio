@@ -1,5 +1,6 @@
 import { useDocuments } from '../../editor/documents';
 import { focusGroup, useEditors, type Group, type Tab } from '../../state/editors';
+import { NewProject } from '../pages/NewProject';
 import { Shortcuts } from '../pages/Shortcuts';
 import { SettingsPage } from '../pages/SettingsPage';
 import { Welcome } from '../pages/Welcome';
@@ -44,6 +45,8 @@ function Content({ groupId, tab }: { groupId: number; tab: Tab | null }) {
       return <SettingsPage />;
     case 'shortcuts':
       return <Shortcuts />;
+    case 'templates':
+      return <NewProject />;
     default:
       return <Welcome />;
   }

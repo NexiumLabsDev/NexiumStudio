@@ -5,7 +5,8 @@ import CssWorker from 'monaco-editor/language/css/css.worker?worker';
 import HtmlWorker from 'monaco-editor/language/html/html.worker?worker';
 import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
 import TsWorker from 'monaco-editor/language/typescript/ts.worker?worker';
-import { nexiumTheme, THEME_NAME } from './theme';
+import { DEFAULT_THEME } from '../../shared/themes';
+import { editorTheme, THEME_NAME } from './theme';
 
 self.MonacoEnvironment = {
   getWorker(_, label) {
@@ -17,7 +18,7 @@ self.MonacoEnvironment = {
   },
 };
 
-monaco.editor.defineTheme(THEME_NAME, nexiumTheme);
+monaco.editor.defineTheme(THEME_NAME, editorTheme(DEFAULT_THEME));
 
 // The language service only sees open files, so type errors about imports and
 // project settings would be noise. Syntax errors are still reported.

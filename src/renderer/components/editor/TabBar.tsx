@@ -1,4 +1,14 @@
-import { BookOpen, Columns2, Eye, FileDiff, Keyboard, Settings, Sparkles, X } from 'lucide-react';
+import {
+  BookOpen,
+  Columns2,
+  Eye,
+  FileDiff,
+  Keyboard,
+  LayoutTemplate,
+  Settings,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { closeTab, closeTabs, openFile } from '../../actions/files';
 import { runCommand } from '../../commands/handlers';
@@ -20,6 +30,8 @@ export function tabTitle(tab: Tab): string {
       return 'Settings';
     case 'shortcuts':
       return 'Keyboard Shortcuts';
+    case 'templates':
+      return 'New Project';
     case 'diff':
       return `${basename(tab.path!)} (${tab.staged ? 'staged' : 'changes'})`;
     case 'preview':
@@ -34,6 +46,7 @@ function TabIcon({ tab }: { tab: Tab }) {
     welcome: Sparkles,
     settings: Settings,
     shortcuts: Keyboard,
+    templates: LayoutTemplate,
     diff: FileDiff,
     preview: Eye,
   };

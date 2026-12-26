@@ -1,13 +1,14 @@
-import { FilePlus, FileText, FolderOpen, GitFork, Terminal } from 'lucide-react';
-import { keysFor, type CommandId } from '../../../shared/commands';
+import { FilePlus, FileText, FolderOpen, GitFork, LayoutTemplate, Terminal } from 'lucide-react';
+import type { CommandId } from '../../../shared/commands';
 import { openFolder } from '../../actions/files';
 import { runCommand } from '../../commands/handlers';
-import { invoke, platform } from '../../lib/bridge';
-import { formatKeys } from '../../lib/keys';
+import { invoke } from '../../lib/bridge';
 import { basename, dirname } from '../../lib/paths';
+import { useShortcutLabel } from '../../state/shortcuts';
 import { useWorkspace } from '../../state/workspace';
 
 const actions: { command: CommandId; label: string; icon: typeof FilePlus }[] = [
+  { command: 'file.newProject', label: 'New project', icon: LayoutTemplate },
   { command: 'file.openFolder', label: 'Open a folder', icon: FolderOpen },
   { command: 'file.open', label: 'Open a file', icon: FileText },
   { command: 'file.new', label: 'New file', icon: FilePlus },
@@ -25,6 +26,7 @@ const hintLabels: Partial<Record<CommandId, string>> = {
 
 export function Welcome() {
   const recent = useWorkspace((state) => state.recent);
+  const shortcut = useShortcutLabel();
 
   const clearRecent = () => {
     void invoke('recent:clear');
@@ -56,7 +58,7 @@ export function Welcome() {
               >
                 <Icon size={16} />
                 <span>{label}</span>
-                <kbd>{formatKeys(keysFor(command, platform))}</kbd>
+                <kbd>{shortcut(command)}</kbd>
               </button>
             ))}
           </section>
@@ -87,7 +89,7 @@ export function Welcome() {
         <footer className="welcome-hints">
           {hints.map((command) => (
             <span key={command}>
-              <kbd>{formatKeys(keysFor(command, platform))}</kbd>
+              <kbd>{shortcut(command)}</kbd>
               {hintLabels[command]}
             </span>
           ))}

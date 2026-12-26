@@ -2,6 +2,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
 import { create } from 'zustand';
+import { themeById } from '../../shared/themes';
 import type { RunTarget } from '../../shared/types';
 import { invoke, isMac, on } from '../lib/bridge';
 import { reportError } from './overlay';
@@ -41,12 +42,7 @@ const backlog = new Map<number, string>();
 
 export const getTerminalView = (id: number) => views.get(id);
 
-const theme = {
-  background: '#070d0a',
-  foreground: '#dce8e0',
-  cursor: '#79ff9f',
-  cursorAccent: '#040806',
-  selectionBackground: '#2a6b4466',
+const darkAnsi = {
   black: '#1c2a22',
   red: '#ff8c8c',
   green: '#79ff9f',
@@ -55,7 +51,7 @@ const theme = {
   magenta: '#c9b8ff',
   cyan: '#62e6d0',
   white: '#dce8e0',
-  brightBlack: '#5f7567',
+  brightBlack: '#6b7a72',
   brightRed: '#ffaaaa',
   brightGreen: '#b4ffc9',
   brightYellow: '#f2ecb0',
@@ -65,10 +61,41 @@ const theme = {
   brightWhite: '#f4fbf6',
 };
 
+const lightAnsi = {
+  black: '#1d2b23',
+  red: '#bd2f2b',
+  green: '#0f7a3d',
+  yellow: '#806300',
+  blue: '#1d5cb8',
+  magenta: '#7a3fc2',
+  cyan: '#0c716a',
+  white: '#6b7d71',
+  brightBlack: '#4d6154',
+  brightRed: '#d5403b',
+  brightGreen: '#14924a',
+  brightYellow: '#9a7800',
+  brightBlue: '#2b72da',
+  brightMagenta: '#9255da',
+  brightCyan: '#108b82',
+  brightWhite: '#8a9a90',
+};
+
+function terminalTheme(id: string) {
+  const { mode, colors, syntax } = themeById(id);
+  return {
+    ...(mode === 'light' ? lightAnsi : darkAnsi),
+    background: colors.editor,
+    foreground: syntax.text,
+    cursor: colors.accent,
+    cursorAccent: colors.ink,
+    selectionBackground: `${colors.selection}aa`,
+  };
+}
+
 function createView(id: number): TerminalView {
   const settings = useSettings.getState();
   const terminal = new Terminal({
-    theme,
+    theme: terminalTheme(settings.theme),
     fontFamily: settings.fontFamily,
     fontSize: settings.terminalFontSize,
     lineHeight: 1.2,
@@ -120,7 +147,6 @@ export async function openTerminal(
       command: target?.command,
     });
     const view = createView(info.id);
-    if (target) view.terminal.writeln(`\x1b[38;2;121;255;159m❯\x1b[0m ${target.command}`);
     view.terminal.write(backlog.get(info.id) ?? '');
     backlog.delete(info.id);
 
@@ -180,8 +206,8 @@ export function stopTask(): void {
 }
 
 function markExited(id: number, exitCode: number, message: string): void {
-  const color = exitCode === 0 ? '121;255;159' : '255;140;140';
-  views.get(id)?.terminal.write(`\r\n\x1b[38;2;${color}m${message}\x1b[0m\r\n`);
+  const color = exitCode === 0 ? 32 : 31;
+  views.get(id)?.terminal.write(`\r\n\x1b[${color}m${message}\x1b[0m\r\n`);
   useTerminals.setState((state) => ({
     sessions: state.sessions.map((session) =>
       session.id === id ? { ...session, exitCode } : session,
@@ -211,8 +237,9 @@ export function listenToTerminals(): () => void {
   };
 }
 
-useSettings.subscribe((settings) => {
+useSettings.subscribe((settings, previous) => {
   for (const { terminal } of views.values()) {
+    if (settings.theme !== previous.theme) terminal.options.theme = terminalTheme(settings.theme);
     terminal.options.fontSize = settings.terminalFontSize;
     terminal.options.fontFamily = settings.fontFamily;
   }

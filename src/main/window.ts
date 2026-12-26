@@ -1,11 +1,11 @@
-import { app, BrowserWindow, screen, shell } from 'electron';
+import { app, BrowserWindow, nativeTheme, screen, shell } from 'electron';
 import { join } from 'node:path';
+import { themeById } from '../shared/themes';
 import type { OpenTarget } from '../shared/types';
 import { APP_ORIGIN } from './protocol';
 import type { Store, WindowState } from './store';
 
 export const TITLE_BAR_HEIGHT = 38;
-const BACKGROUND = '#040806';
 
 const launchTargets = new Map<number, OpenTarget>();
 const closing = new WeakSet<BrowserWindow>();
@@ -22,7 +22,23 @@ export function takeLaunchTarget(contentsId: number): OpenTarget | null {
   return target;
 }
 
+const overlayFor = (themeId: string) => {
+  const { colors } = themeById(themeId);
+  return { color: colors.ink, symbolColor: colors.muted, height: TITLE_BAR_HEIGHT - 1 };
+};
+
+/** Matches the parts of each window that the page cannot draw itself. */
+export function applyWindowTheme(themeId: string): void {
+  const theme = themeById(themeId);
+  nativeTheme.themeSource = theme.mode;
+  for (const window of BrowserWindow.getAllWindows()) {
+    window.setBackgroundColor(theme.colors.ink);
+    if (process.platform !== 'darwin') window.setTitleBarOverlay(overlayFor(themeId));
+  }
+}
+
 export function createWindow(store: Store, target: OpenTarget | null): BrowserWindow {
+  const themeId = store.getSettings().theme;
   const state = visibleState(store.getWindowState());
   const offset = BrowserWindow.getAllWindows().length > 0 ? 32 : 0;
   const isMac = process.platform === 'darwin';
@@ -35,18 +51,12 @@ export function createWindow(store: Store, target: OpenTarget | null): BrowserWi
     minWidth: 640,
     minHeight: 420,
     show: false,
-    backgroundColor: BACKGROUND,
+    backgroundColor: themeById(themeId).colors.ink,
     title: 'Nexium Studio',
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     ...(isMac
       ? { trafficLightPosition: { x: 14, y: 12 } }
-      : {
-          titleBarOverlay: {
-            color: BACKGROUND,
-            symbolColor: '#9aaba0',
-            height: TITLE_BAR_HEIGHT - 1,
-          },
-        }),
+      : { titleBarOverlay: overlayFor(themeId) }),
     ...(process.platform === 'linux' ? { icon: join(__dirname, '../renderer/icon.png') } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),

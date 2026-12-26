@@ -1,11 +1,12 @@
 import { PanelBottom, PanelLeft, Play, Search } from 'lucide-react';
 import { useState } from 'react';
-import { commandInfo, keysFor, menus, type CommandId, type Menu } from '../../../shared/commands';
+import { commandInfo, menus, type CommandId, type Menu } from '../../../shared/commands';
 import { runCommand } from '../../commands/handlers';
-import { isMac, platform } from '../../lib/bridge';
+import { isMac } from '../../lib/bridge';
 import { basename } from '../../lib/paths';
 import { useLayout } from '../../state/layout';
 import { useSettings } from '../../state/settings';
+import { shortcutFor, useShortcutLabel } from '../../state/shortcuts';
 import { useWorkspace } from '../../state/workspace';
 import { IconButton } from '../common/IconButton';
 import { MenuList } from '../overlay/ContextMenu';
@@ -14,6 +15,7 @@ export function TitleBar() {
   const root = useWorkspace((state) => state.root);
   const sidebarVisible = useLayout((state) => state.sidebarVisible);
   const panelVisible = useLayout((state) => state.panelVisible);
+  const runKeys = useShortcutLabel()('run.project');
 
   return (
     <header className={isMac ? 'titlebar is-mac' : 'titlebar'}>
@@ -31,7 +33,7 @@ export function TitleBar() {
         <button
           type="button"
           className="run-button"
-          title="Run Project (F5)"
+          title={runKeys ? `Run Project (${runKeys})` : 'Run Project'}
           onClick={() => runCommand('run.project')}
         >
           <Play size={12} fill="currentColor" />
@@ -107,7 +109,7 @@ function Dropdown({ menu, onClose }: { menu: Menu; onClose: () => void }) {
               ? '-'
               : {
                   label: commandInfo[id].title,
-                  keys: keysFor(id, platform),
+                  keys: shortcutFor(id),
                   checked: checked[id],
                   run: () => runCommand(id),
                 },

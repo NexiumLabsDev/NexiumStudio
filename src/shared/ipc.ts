@@ -9,6 +9,8 @@ import type {
   FileContent,
   GitDiff,
   GitStatus,
+  NewProject,
+  ProjectCreated,
   OpenTarget,
   PresenceContext,
   RunTarget,
@@ -17,6 +19,7 @@ import type {
   Session,
   Settings,
   ShellProfile,
+  TemplateInfo,
   TerminalInfo,
   TerminalOptions,
   UpdateState,
@@ -99,6 +102,14 @@ export interface Requests {
   'update:state': () => UpdateState | null;
   'update:check': () => UpdateState | null;
   'update:install': () => void;
+  'templates:list': () => TemplateInfo[];
+  /** Where new projects go unless the user picks somewhere else. */
+  'templates:location': () => string;
+  /** The folder holding the user's templates, created if needed. */
+  'templates:directory': () => string;
+  'templates:create': (project: NewProject) => ProjectCreated;
+  'templates:save': (folder: string, name: string, description: string) => void;
+  'templates:remove': (id: string) => void;
   'presence:update': (context: PresenceContext) => void;
 }
 

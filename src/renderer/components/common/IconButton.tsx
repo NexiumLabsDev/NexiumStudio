@@ -1,7 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { keysFor, type CommandId } from '../../../shared/commands';
-import { platform } from '../../lib/bridge';
-import { formatKeys } from '../../lib/keys';
+import type { CommandId } from '../../../shared/commands';
+import { useShortcutLabel } from '../../state/shortcuts';
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
@@ -12,7 +11,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function IconButton({ label, command, active, className, children, ...rest }: Props) {
-  const keys = command ? formatKeys(keysFor(command, platform)) : '';
+  const shortcut = useShortcutLabel();
+  const keys = command ? shortcut(command) : '';
   return (
     <button
       type="button"

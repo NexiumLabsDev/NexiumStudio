@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { themes } from '../../../shared/themes';
 import type { Settings, ShellProfile } from '../../../shared/types';
 import { invoke } from '../../lib/bridge';
 import { updateSettings, useSettings } from '../../state/settings';
@@ -78,6 +79,30 @@ export function SettingsPage() {
         <h1>
           <em>Settings</em>
         </h1>
+
+        <h2>Theme</h2>
+        <div className="theme-grid">
+          {themes.map((theme) => (
+            <button
+              key={theme.id}
+              type="button"
+              className="theme-card"
+              aria-pressed={settings.theme === theme.id}
+              onClick={() => updateSettings({ theme: theme.id })}
+            >
+              <span
+                className="theme-preview"
+                style={{ background: theme.colors.editor }}
+                aria-hidden="true"
+              >
+                <i style={{ background: theme.syntax.keyword, width: '45%' }} />
+                <i style={{ background: theme.syntax.string, width: '75%' }} />
+                <i style={{ background: theme.syntax.function, width: '60%' }} />
+              </span>
+              {theme.name}
+            </button>
+          ))}
+        </div>
 
         <h2>Editor</h2>
         <NumberField name="fontSize" label="Font size" min={8} max={40} />

@@ -1,7 +1,8 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type WebContents } from 'electron';
-import { resolve } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import type { Events, RequestChannel, Requests } from '../shared/ipc';
-import type { OpenTarget } from '../shared/types';
+import type { OpenTarget, Settings } from '../shared/types';
 import type { Presence } from './discord/presence';
 import * as files from './files/files';
 import { walk } from './files/walk';
@@ -11,6 +12,7 @@ import { findRunTargets } from './run/projectRunner';
 import { replaceInFiles } from './search/search';
 import { runSearch } from './search/runSearch';
 import type { Store } from './store';
+import { Templates } from './templates/templates';
 import { detectShells } from './terminal/shells';
 import type { TerminalManager } from './terminal/terminals';
 import type { Updater } from './update/updater';
@@ -34,8 +36,10 @@ export function registerIpc(
   terminals: TerminalManager,
   presence: Presence,
   updater: Updater,
+  settingsChanged: (settings: Settings) => void,
 ): void {
   const watchers = new Map<number, DirectoryWatcher>();
+  const templates = new Templates(join(app.getPath('userData'), 'templates'));
 
   function handle<K extends RequestChannel>(channel: K, handler: Handler<K>): void {
     ipcMain.handle(channel, (event, ...args) => {
@@ -186,12 +190,24 @@ export function registerIpc(
       send(window.webContents, 'settings:changed', settings);
     }
     presence.refresh();
+    settingsChanged(settings);
     return settings;
   });
   handle('presence:update', (contents, context) => presence.report(contents.id, context));
   handle('update:state', () => updater.state());
   handle('update:check', () => updater.check());
   handle('update:install', () => updater.install());
+  handle('templates:list', () => templates.list());
+  handle('templates:location', () => app.getPath('documents'));
+  handle('templates:directory', async () => {
+    await mkdir(templates.directory, { recursive: true });
+    return templates.directory;
+  });
+  handle('templates:create', (_, project) => templates.create(project));
+  handle('templates:save', (_, folder, name, description) =>
+    templates.save(folder, name, description),
+  );
+  handle('templates:remove', (_, id) => shell.trashItem(templates.folderOf(id)));
   handle('recent:clear', () => {
     store.clearRecent();
     app.clearRecentDocuments();

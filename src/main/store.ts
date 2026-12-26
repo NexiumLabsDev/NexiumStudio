@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { cleanKeybindings } from '../shared/shortcuts';
 import { defaultSettings, type Session, type Settings } from '../shared/types';
 
 export interface WindowState {
@@ -116,6 +117,7 @@ function sanitize(input: unknown): Settings {
     }
   }
   const settings = result as unknown as Settings;
+  settings.keybindings = cleanKeybindings(settings.keybindings);
   settings.fontSize = clamp(settings.fontSize, 8, 40);
   settings.terminalFontSize = clamp(settings.terminalFontSize, 8, 40);
   settings.tabSize = clamp(Math.round(settings.tabSize), 1, 8);

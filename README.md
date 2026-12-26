@@ -18,6 +18,9 @@ before you start: open a folder and write code.
   <kbd>Ctrl</kbd>+<kbd>F5</kbd> runs just the current file.
 - **Search and replace** across a project, honouring `.gitignore`.
 - **Source control**: stage, commit, diff, discard, branch, clone, pull and push.
+- **Project templates** for websites, Node, React, Python, Discord bots and more, plus
+  your own.
+- **Color themes**, four dark and one light.
 - **Quick open** and a command palette for everything else.
 - **Discord Rich Presence** showing the project and file you are working on.
 
@@ -82,10 +85,23 @@ first one is what <kbd>F5</kbd> starts.
 }
 ```
 
+## Project templates
+
+Choose **New project** on the Welcome page. To add your own, open a folder and run
+**File › Save Folder as Template**, or use **Add a folder as template** on the New Project
+page. Dependencies, `.env` files and keys are left out. In any file,
+`{{projectName}}` becomes the new project's name and `{{packageName}}` a version of it
+that is safe for `package.json`.
+
+## Themes
+
+Pick one under **Settings › Theme** or **View › Color Theme**.
+
 ## Shortcuts
 
-Use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd> on macOS. The full list is under
-**Help › Keyboard Shortcuts**.
+Open **Help › Keyboard Shortcuts** and click a shortcut to change it.
+
+Use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd> on macOS. These are the defaults.
 
 | Action          | Keys                                               |
 | --------------- | -------------------------------------------------- |

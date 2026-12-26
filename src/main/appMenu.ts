@@ -1,5 +1,5 @@
 import { app, BrowserWindow, Menu, type MenuItemConstructorOptions } from 'electron';
-import { commandInfo, keysFor, menus, type CommandId } from '../shared/commands';
+import { commandInfo, keysFor, menus, type CommandId, type Keybindings } from '../shared/commands';
 import { send } from './ipc';
 
 const roles: Partial<Record<CommandId, MenuItemConstructorOptions['role']>> = {
@@ -17,7 +17,7 @@ const roles: Partial<Record<CommandId, MenuItemConstructorOptions['role']>> = {
  * macOS gets a native menu bar. Windows and Linux draw their menus inside the
  * window, so the native menu is removed there.
  */
-export function installMenu(openWindow: () => void): void {
+export function installMenu(openWindow: () => void, custom: Keybindings): void {
   if (process.platform !== 'darwin') {
     Menu.setApplicationMenu(null);
     return;
@@ -30,11 +30,12 @@ export function installMenu(openWindow: () => void): void {
   };
 
   const item = (command: CommandId): MenuItemConstructorOptions => {
-    const role = roles[command];
+    // A role brings its own shortcut, so a changed one needs a plain item.
+    const role = Object.hasOwn(custom, command) ? undefined : roles[command];
     if (role) return { role };
     return {
       label: commandInfo[command].title,
-      accelerator: toAccelerator(keysFor(command, 'darwin')),
+      accelerator: toAccelerator(keysFor(command, 'darwin', custom)),
       click: run(command),
     };
   };
@@ -77,8 +78,24 @@ function toAccelerator(keys: string | undefined): string | undefined {
     shift: 'Shift',
     tab: 'Tab',
   };
-  return keys
-    .split('+')
-    .map((key) => names[key] ?? key.toUpperCase())
-    .join('+');
+  const special: Record<string, string> = {
+    arrowup: 'Up',
+    arrowdown: 'Down',
+    arrowleft: 'Left',
+    arrowright: 'Right',
+    space: 'Space',
+    enter: 'Enter',
+    pageup: 'PageUp',
+    pagedown: 'PageDown',
+    home: 'Home',
+    end: 'End',
+    insert: 'Insert',
+    delete: 'Delete',
+    backspace: 'Backspace',
+  };
+  const parts = keys.split('+');
+  const key = parts.at(-1)!;
+  // Electron throws on a key name it does not know.
+  if (key.length > 1 && key !== 'tab' && !special[key] && !/^f\d+$/.test(key)) return undefined;
+  return parts.map((part) => names[part] ?? special[part] ?? part.toUpperCase()).join('+');
 }

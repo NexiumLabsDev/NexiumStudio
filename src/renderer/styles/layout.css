@@ -88,7 +88,7 @@
   height: 26px;
   border: 1px solid var(--line) !important;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.025) !important;
+  background: color-mix(in srgb, var(--tint) 2.5%, transparent) !important;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
@@ -96,7 +96,7 @@
 }
 
 .command-center:hover {
-  border-color: rgba(121, 255, 159, 0.45) !important;
+  border-color: color-mix(in srgb, var(--acid) 45%, transparent) !important;
   color: var(--paper);
 }
 
@@ -115,14 +115,14 @@
   padding: 0 12px;
   border-radius: 999px;
   background: var(--primary-gradient) !important;
-  color: #03140a;
+  color: var(--on-accent);
   font-size: 12px;
   font-weight: 800;
   transition: box-shadow 0.3s var(--ease);
 }
 
 .run-button:hover {
-  box-shadow: 0 6px 20px -6px rgba(121, 255, 159, 0.75);
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--acid) 75%, transparent);
 }
 
 /* Workbench */
@@ -160,7 +160,7 @@
 
 .activity-bar .icon-button.is-active {
   background: var(--acid-soft);
-  box-shadow: inset 0 0 0 1px rgba(121, 255, 159, 0.22);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acid) 22%, transparent);
 }
 
 .activity-count {
@@ -171,7 +171,7 @@
   padding: 0 4px;
   border-radius: 999px;
   background: var(--acid);
-  color: #03140a;
+  color: var(--on-accent);
   font: 800 9px/15px var(--sans);
 }
 
@@ -207,7 +207,7 @@
 .resizer:hover::after,
 .resizer:active::after {
   background: var(--acid);
-  box-shadow: 0 0 10px rgba(121, 255, 159, 0.6);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--acid) 60%, transparent);
 }
 
 .resizer-horizontal {

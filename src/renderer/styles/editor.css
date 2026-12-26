@@ -12,7 +12,7 @@
 }
 
 .editor-area .editor-group:not(:only-of-type).is-active {
-  border-color: rgba(121, 255, 159, 0.3);
+  border-color: color-mix(in srgb, var(--acid) 30%, transparent);
 }
 
 .tab-bar {
@@ -57,12 +57,12 @@
 }
 
 .tab:hover {
-  background: rgba(213, 255, 230, 0.045);
+  background: color-mix(in srgb, var(--tint) 4.5%, transparent);
   color: var(--paper);
 }
 
 .tab.is-active {
-  background: rgba(121, 255, 159, 0.09);
+  background: color-mix(in srgb, var(--acid) 9%, transparent);
   color: var(--paper);
 }
 
@@ -116,7 +116,7 @@
 }
 
 .tab-close:hover {
-  background: rgba(213, 255, 230, 0.12);
+  background: color-mix(in srgb, var(--tint) 12%, transparent);
   opacity: 1 !important;
 }
 
@@ -199,7 +199,8 @@
   max-height: calc(100% - 30px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: repeating-conic-gradient(#0f1b15 0 25%, #14231b 0 50%) 0 0 / 18px 18px;
+  background: repeating-conic-gradient(var(--panel-raised) 0 25%, var(--panel) 0 50%) 0 0 / 18px
+    18px;
   object-fit: contain;
 }
 

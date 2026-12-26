@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { commandInfo, keysFor, type CommandId } from '../../../shared/commands';
+import { commandInfo, type CommandId } from '../../../shared/commands';
 import { openFile } from '../../actions/files';
 import { runCommand } from '../../commands/handlers';
 import { activeEditor } from '../../editor/instances';
-import { invoke, platform } from '../../lib/bridge';
+import { invoke } from '../../lib/bridge';
 import { fuzzyFilter } from '../../lib/fuzzy';
-import { formatKeys } from '../../lib/keys';
 import { basename, join, relativeTo } from '../../lib/paths';
 import { allTabs } from '../../state/editors';
 import { closePalette, useOverlay, type PaletteRequest } from '../../state/overlay';
+import { shortcutLabel } from '../../state/shortcuts';
 import { useWorkspace } from '../../state/workspace';
 import { FileIcon } from '../common/FileIcon';
 
@@ -77,6 +77,8 @@ function PaletteBox({ request }: { request: PaletteRequest }) {
               event.preventDefault();
               setIndex(Math.max(0, Math.min(rows.length - 1, selected + step)));
             } else if (event.key === 'Enter') {
+              // Or the key also reaches the editor that choosing is about to focus.
+              event.preventDefault();
               choose(rows[selected]);
             } else if (event.key === 'Escape') {
               closePalette();
@@ -163,7 +165,7 @@ function commandRows(query: string): Row[] {
   return fuzzyFilter(ids, query, label).map(({ item, positions }) => ({
     id: item,
     label: highlight(label(item).replace(/^Git: Git: /, 'Git: '), positions),
-    hint: formatKeys(keysFor(item, platform)),
+    hint: shortcutLabel(item),
     // Deferred so the palette has closed before the command takes focus.
     run: () => void setTimeout(() => runCommand(item)),
   }));

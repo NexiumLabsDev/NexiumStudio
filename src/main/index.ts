@@ -12,7 +12,7 @@ import { Store } from './store';
 import { TerminalManager } from './terminal/terminals';
 import { LATEST_RELEASE } from './update/release';
 import { Updater } from './update/updater';
-import { createWindow, setQuitting } from './window';
+import { applyWindowTheme, createWindow, setQuitting } from './window';
 
 // Lets the end to end tests run against a throwaway profile.
 const profile = process.env.NEXIUM_USER_DATA;
@@ -107,14 +107,19 @@ if (!app.requestSingleInstanceLock()) {
     const settings = store;
     presence = new Presence(() => settings.getSettings());
     updater = createUpdater();
-    registerIpc(store, terminals, presence, updater);
+    const openWindow = () => open(null);
+    registerIpc(store, terminals, presence, updater, ({ keybindings, theme }) => {
+      installMenu(openWindow, keybindings);
+      applyWindowTheme(theme);
+    });
     watchForUpdates(updater, settings);
     app.on('browser-window-focus', (_, window) => presence?.focus(window.webContents.id));
     app.on('web-contents-created', (_, contents) => {
       const { id } = contents;
       contents.once('destroyed', () => presence?.forget(id));
     });
-    installMenu(() => open(null));
+    installMenu(openWindow, settings.getSettings().keybindings);
+    applyWindowTheme(settings.getSettings().theme);
 
     // The editor needs no device or notification permissions.
     session.defaultSession.setPermissionRequestHandler((_, permission, callback) => {

@@ -47,10 +47,32 @@
   min-height: 0;
 }
 
+.terminal-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.terminal-command {
+  flex: none;
+  overflow: hidden;
+  padding: 6px 12px 0;
+  color: var(--muted);
+  font: 500 12px/1.5 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.terminal-command span {
+  color: var(--acid);
+}
+
 .terminal-host {
   position: relative;
   flex: 1;
-  min-width: 0;
+  min-height: 0;
   margin: 8px 0 4px 12px;
 }
 

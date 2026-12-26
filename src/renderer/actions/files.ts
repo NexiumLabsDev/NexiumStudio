@@ -52,7 +52,7 @@ export function openFile(
   }
 }
 
-export function openPage(kind: 'welcome' | 'settings' | 'shortcuts'): void {
+export function openPage(kind: 'welcome' | 'settings' | 'shortcuts' | 'templates'): void {
   openTab(makeTab(kind));
 }
 

@@ -132,6 +132,7 @@ function Terminals({ hidden }: { hidden: boolean }) {
   const activeId = useTerminals((state) => state.activeId);
   const visible = useLayout((state) => state.panelVisible);
   const host = useRef<HTMLDivElement>(null);
+  const command = sessions.find((session) => session.id === activeId)?.target?.command;
 
   useEffect(() => {
     const container = host.current!;
@@ -156,7 +157,15 @@ function Terminals({ hidden }: { hidden: boolean }) {
 
   return (
     <div className="terminals" hidden={hidden}>
-      <div className="terminal-host" ref={host} />
+      <div className="terminal-column" hidden={sessions.length === 0}>
+        {/* Outside the terminal's own screen, which Windows clears as a command starts. */}
+        {command && (
+          <div className="terminal-command" title={command}>
+            <span aria-hidden="true">❯</span> {command}
+          </div>
+        )}
+        <div className="terminal-host" ref={host} />
+      </div>
       {sessions.length === 0 && (
         <div className="placeholder">
           <button type="button" className="button" onClick={() => void openTerminal()}>

@@ -1,4 +1,5 @@
-import { isMac } from './bridge';
+import { canonical } from '../../shared/shortcuts';
+import { isMac, platform } from './bridge';
 
 const codes: Record<string, string> = {
   Backquote: '`',
@@ -17,6 +18,7 @@ const codes: Record<string, string> = {
 };
 
 function keyName(event: KeyboardEvent): string {
+  if (event.code === 'Space') return 'space';
   if (codes[event.code]) return codes[event.code]!;
   if (event.code.startsWith('Digit')) return event.code.slice(5);
   // Follow the user's layout for letters, fall back to the physical key otherwise.
@@ -33,22 +35,30 @@ export function chordFromEvent(event: KeyboardEvent): string {
   if (event.shiftKey) parts.push('shift');
   if (event.altKey) parts.push('alt');
   parts.push(keyName(event));
-  return canonical(parts.join('+'));
+  return canonical(parts.join('+'), platform);
 }
 
-/** Sorts modifiers so that two spellings of a chord compare equal. */
-export function canonical(chord: string): string {
-  const parts = chord.split('+');
-  const key = parts.pop()!;
-  const modifiers = parts.map((part) => (part === 'ctrl' && !isMac ? 'mod' : part)).sort();
-  return [...modifiers, key].join('+');
-}
+const keyLabels: Record<string, string> = {
+  arrowup: 'Up',
+  arrowdown: 'Down',
+  arrowleft: 'Left',
+  arrowright: 'Right',
+  pageup: 'PageUp',
+  pagedown: 'PageDown',
+};
 
 export function formatKeys(chord: string | undefined): string {
   if (!chord) return '';
   const symbols: Record<string, string> = isMac
     ? { mod: '⌘', ctrl: '⌃', shift: '⇧', alt: '⌥', tab: '⇥' }
     : { mod: 'Ctrl', ctrl: 'Ctrl', shift: 'Shift', alt: 'Alt', tab: 'Tab' };
-  const parts = chord.split('+').map((part) => symbols[part] ?? part.toUpperCase());
+  const parts = chord
+    .split('+')
+    .map(
+      (part) =>
+        symbols[part] ??
+        keyLabels[part] ??
+        (/^(.|f\d+)$/.test(part) ? part.toUpperCase() : part[0]!.toUpperCase() + part.slice(1)),
+    );
   return parts.join(isMac ? '' : '+');
 }

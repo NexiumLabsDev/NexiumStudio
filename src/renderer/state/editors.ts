@@ -1,7 +1,8 @@
 /** Which tabs are open, in which editor group. File contents live in `editor/documents`. */
 import { create } from 'zustand';
 
-export type TabKind = 'file' | 'image' | 'diff' | 'preview' | 'welcome' | 'settings' | 'shortcuts';
+export type TabKind =
+  'file' | 'image' | 'diff' | 'preview' | 'welcome' | 'settings' | 'shortcuts' | 'templates';
 
 export interface Tab {
   id: string;

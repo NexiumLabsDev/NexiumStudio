@@ -1,21 +1,33 @@
-/* The Nexium Labs palette and type, adapted for a dense tool. */
+/*
+ * The Nexium Labs palette and type, adapted for a dense tool. The colors here are
+ * the default theme; choosing another one in `state/theme` overrides them.
+ */
 :root {
   --ink: #040806;
   --ink-soft: #070d0a;
   --panel: #0a130f;
   --panel-raised: #0f1b15;
-  --line: rgba(213, 255, 230, 0.09);
-  --line-strong: rgba(190, 255, 214, 0.2);
   --paper: #eaf4ed;
+  --soft: color-mix(in srgb, var(--paper) 84%, var(--muted));
   --muted: #9aaba0;
   --faint: #5f7567;
+  --tint: #d5ffe6;
   --acid: #79ff9f;
   --acid-bright: #b4ffc9;
-  --acid-soft: rgba(121, 255, 159, 0.09);
+  --accent-end: #55ec84;
   --aqua: #62e6d0;
-  --forest: #143c28;
+  --on-accent: #03140a;
   --danger: #ff8c8c;
   --warning: #e3dc95;
+  --well: #020504;
+
+  --line: color-mix(in srgb, var(--tint) 9%, transparent);
+  --line-strong: color-mix(in srgb, var(--tint) 20%, transparent);
+  --acid-soft: color-mix(in srgb, var(--acid) 9%, transparent);
+  --forest: color-mix(in srgb, var(--acid) 32%, var(--ink));
+  --scroll-thumb: color-mix(in srgb, var(--tint) 22%, var(--panel));
+  --scroll-thumb-hover: color-mix(in srgb, var(--tint) 34%, var(--panel));
+  --scrim: rgba(2, 5, 4, 0.55);
 
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -27,12 +39,22 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Menus and dialogs float over code, so this must stay fully opaque. */
-  --popup: linear-gradient(165deg, #121f19, #080e0b);
+  --popup: linear-gradient(165deg, var(--panel-raised), var(--ink-soft));
   --shadow-lift: 0 30px 70px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.35);
-  --primary-gradient: linear-gradient(180deg, #b4ffc9 0%, #79ff9f 52%, #55ec84 100%);
+  --primary-gradient: linear-gradient(
+    180deg,
+    var(--acid-bright) 0%,
+    var(--acid) 52%,
+    var(--accent-end) 100%
+  );
   --signal-gradient: linear-gradient(100deg, var(--acid), var(--aqua) 55%, var(--acid-bright));
 
   --titlebar-height: 38px;
   --statusbar-height: 26px;
   --gap: 6px;
+}
+
+:root[data-mode='light'] {
+  --scrim: rgba(20, 40, 30, 0.28);
+  --shadow-lift: 0 24px 60px -24px rgba(20, 50, 34, 0.35), 0 0 0 1px rgba(20, 50, 34, 0.08);
 }

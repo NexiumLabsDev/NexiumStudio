@@ -72,7 +72,7 @@
   margin: 0 4px;
   padding: 0 8px;
   border-radius: 6px;
-  color: #c3d4c9;
+  color: var(--soft);
   text-align: left;
   white-space: nowrap;
   content-visibility: auto;
@@ -80,12 +80,12 @@
 }
 
 .tree-row:hover {
-  background: rgba(213, 255, 230, 0.05);
+  background: color-mix(in srgb, var(--tint) 5%, transparent);
   color: var(--paper);
 }
 
 .tree-row.is-selected {
-  background: rgba(121, 255, 159, 0.11);
+  background: color-mix(in srgb, var(--acid) 11%, transparent);
   color: var(--paper);
 }
 
@@ -99,7 +99,7 @@
 }
 
 .tree:focus-visible .tree-row.is-selected {
-  box-shadow: inset 0 0 0 1px rgba(121, 255, 159, 0.55);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acid) 55%, transparent);
 }
 
 .tree-chevron {
@@ -142,7 +142,7 @@
 }
 
 .folder-icon {
-  color: #6fb88a;
+  color: color-mix(in srgb, var(--acid) 55%, var(--muted));
 }
 
 .file-badge {
@@ -304,7 +304,7 @@
 
 .result-preview mark,
 .palette-label mark {
-  background: rgba(121, 255, 159, 0.22);
+  background: color-mix(in srgb, var(--acid) 22%, transparent);
   color: var(--acid-bright);
   border-radius: 2px;
 }
